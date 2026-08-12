@@ -1,0 +1,621 @@
+/* ============================================================
+   Obsidian Per-Note RTL — Strict RTL / LTR Code
+   Version: 2.1
+
+   Enable per note:
+
+   ---
+   cssclasses:
+     - rtl
+   ---
+
+   Core behavior:
+   - A note marked `rtl` is structurally RTL.
+   - Reading Mode explicitly neutralizes Obsidian's per-block
+     `dir="auto"` behavior without using bidi-override.
+   - English-first headings/paragraphs stay in an RTL paragraph.
+   - Mixed Persian/English text keeps normal Unicode bidi behavior.
+   - Fenced code and inline code are isolated LTR islands.
+   - Live Preview behavior remains strict RTL as before.
+   ============================================================ */
+
+
+/* ============================================================
+   1. READING MODE — ROOT
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   2. READING MODE — CRITICAL dir="auto" OVERRIDE
+   ------------------------------------------------------------
+   Obsidian Reading Mode assigns dir="auto" to rendered blocks.
+   For an explicitly .rtl note, force those blocks to use an RTL
+   base direction.
+
+   unicode-bidi:isolate is important here:
+   - it creates a stable bidi context for each block;
+   - it does NOT reverse English letters like bidi-override would.
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) [dir="auto"] {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   3. READING MODE — RENDERED BLOCK WRAPPERS
+   ------------------------------------------------------------
+   Obsidian commonly wraps Markdown blocks in .el-* divs.
+   Force wrapper geometry to RTL too.
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) .markdown-preview-section > div {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   4. READING MODE — NORMAL DOCUMENT BLOCKS
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    p,
+    h1, h2, h3, h4, h5, h6,
+    li,
+    blockquote,
+    dd,
+    dt,
+    figcaption
+) {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   5. READING MODE — INLINE TITLE
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) .inline-title {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   6. READING MODE — LISTS
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(ul, ol) {
+    direction: rtl !important;
+    text-align: right !important;
+
+    padding-inline-start: 2em;
+    padding-inline-end: 0;
+}
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) li {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   7. READING MODE — TASK LISTS
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) .task-list-item {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) input[type="checkbox"] {
+    margin-inline-start: 0;
+    margin-inline-end: 0.5em;
+}
+
+
+/* ============================================================
+   8. READING MODE — BLOCKQUOTES
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) blockquote {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+
+    border-inline-start: none !important;
+    border-inline-end:
+        var(--blockquote-border-thickness)
+        solid
+        var(--blockquote-border-color) !important;
+
+    padding-inline-start: 0 !important;
+    padding-inline-end: var(--size-4-4) !important;
+}
+
+
+/* ============================================================
+   9. READING MODE — TABLES
+   ------------------------------------------------------------
+   RTL is applied to table geometry and cells independently.
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    table,
+    thead,
+    tbody,
+    tfoot,
+    tr
+) {
+    direction: rtl !important;
+}
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(th, td) {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(th, td) > :is(p, div) {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   10. READING MODE — CALLOUTS
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    .callout,
+    .callout-title,
+    .callout-title-inner,
+    .callout-content
+) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) .callout :is(p, li, h1, h2, h3, h4, h5, h6)[dir="auto"] {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   11. READING MODE — EMBEDS
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    .markdown-embed,
+    .markdown-embed-title,
+    .markdown-embed-content
+) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   12. READING MODE — FOOTNOTES
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    .footnotes,
+    .footnote-item,
+    .footnote-item p
+) {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   13. READING MODE — PROPERTIES / METADATA
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    .metadata-container,
+    .metadata-properties,
+    .metadata-property,
+    .metadata-property-key,
+    .metadata-property-value
+) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   14. READING MODE — LINKS / EMPHASIS
+   ------------------------------------------------------------
+   Do not give links their own LTR base direction. They should
+   participate in the surrounding RTL paragraph.
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    a,
+    strong,
+    em,
+    mark,
+    del
+) {
+    unicode-bidi: normal;
+}
+
+
+/* ============================================================
+   15. READING MODE — FENCED CODE
+   ------------------------------------------------------------
+   Must come AFTER the strict RTL rules.
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(pre, pre code, pre *) {
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: isolate !important;
+}
+
+
+/* ============================================================
+   16. READING MODE — INLINE CODE / TECHNICAL TOKENS
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :not(pre) > code,
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(kbd, samp) {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+}
+
+
+/* ============================================================
+   17. READING MODE — MATH
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    .math,
+    .MathJax,
+    mjx-container,
+    mjx-container *
+) {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+}
+
+
+/* ============================================================
+   18. LIVE PREVIEW / SOURCE MODE — ROOT
+   ------------------------------------------------------------
+   Keep the editor behavior that was already working.
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6 .cm-content {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+.rtl.markdown-source-view.mod-cm6
+.cm-line:not(.HyperMD-codeblock) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* Obsidian assigns per-line dir attributes in the editor.
+   An explicit `.rtl` note intentionally overrides them. */
+
+.rtl.markdown-source-view.mod-cm6
+.cm-line[dir="ltr"]:not(.HyperMD-codeblock),
+.rtl.markdown-source-view.mod-cm6
+.cm-line[dir="rtl"]:not(.HyperMD-codeblock),
+.rtl.markdown-source-view.mod-cm6
+.cm-line[dir="auto"]:not(.HyperMD-codeblock) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   19. LIVE PREVIEW — HEADINGS
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6 :is(
+    .HyperMD-header,
+    .HyperMD-header-1,
+    .HyperMD-header-2,
+    .HyperMD-header-3,
+    .HyperMD-header-4,
+    .HyperMD-header-5,
+    .HyperMD-header-6
+) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   20. LIVE PREVIEW — LISTS / TASKS
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6 :is(
+    .HyperMD-list-line,
+    .HyperMD-task-line
+):not(.HyperMD-codeblock) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   21. LIVE PREVIEW — BLOCKQUOTES
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6
+.HyperMD-quote:not(.HyperMD-codeblock) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   22. LIVE PREVIEW — TABLES
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6 .cm-table-widget {
+    direction: rtl !important;
+}
+
+.rtl.markdown-source-view.mod-cm6
+.cm-table-widget :is(
+    table,
+    thead,
+    tbody,
+    tr,
+    th,
+    td,
+    input,
+    textarea
+) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+.rtl.markdown-source-view.mod-cm6
+.HyperMD-table-row {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   23. LIVE PREVIEW — PROPERTIES
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6 :is(
+    .metadata-container,
+    .metadata-properties,
+    .metadata-property,
+    .metadata-property-key,
+    .metadata-property-value
+) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+
+/* ============================================================
+   24. LIVE PREVIEW — FENCED CODE
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6
+.cm-line.HyperMD-codeblock,
+.rtl.markdown-source-view.mod-cm6
+.HyperMD-codeblock,
+.rtl.markdown-source-view.mod-cm6
+.HyperMD-codeblock * {
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: isolate !important;
+}
+
+
+/* ============================================================
+   25. LIVE PREVIEW — INLINE CODE
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6
+.cm-inline-code {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+}
+
+
+/* ============================================================
+   26. LIVE PREVIEW — MATH
+   ============================================================ */
+
+.rtl.markdown-source-view.mod-cm6 :is(
+    .cm-math,
+    .math,
+    .MathJax,
+    mjx-container
+) {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+}
+
+
+/* ============================================================
+   27. EXPLICIT LTR ESCAPE HATCH
+   ------------------------------------------------------------
+   Use this for non-code content that must genuinely be LTR:
+
+   <div class="ltr">
+   English-only section
+   </div>
+
+   or:
+
+   <span class="ltr">ABC-123</span>
+   ============================================================ */
+
+.rtl .ltr,
+.rtl .ltr *,
+.markdown-preview-view.rtl .ltr,
+.markdown-preview-view.rtl .ltr *,
+.markdown-rendered.rtl .ltr,
+.markdown-rendered.rtl .ltr * {
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: isolate !important;
+}
+
+
+/* ============================================================
+   28. SAFETY — EMBEDDED PDF / WEB UI
+   ============================================================ */
+
+:where(
+    .markdown-preview-view.rtl,
+    .markdown-rendered.rtl,
+    .rtl .markdown-preview-view,
+    .rtl .markdown-rendered
+) :is(
+    iframe,
+    .pdf-container,
+    .pdf-viewer
+) {
+    direction: initial;
+    text-align: initial;
+    unicode-bidi: normal;
+}
